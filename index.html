@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NCLEX Quiz</title>
+    
+    <script type="text/javascript" src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #2563eb;
+            color: white;
+            border-radius: 8px;
+        }
+        
+        .question-area {
+            margin-bottom: 30px;
+        }
+        
+        .question-text {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .option {
+            display: block;
+            margin: 10px 0;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            background: white;
+            transition: all 0.3s;
+            width: 100%;
+            text-align: left;
+        }
+        
+        .option:hover {
+            border-color: #3b82f6;
+            background: #f8faff;
+        }
+        
+        .option.selected {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+        
+        .option.correct {
+            border-color: #10b981;
+            background: #d1fae5;
+        }
+        
+        .option.wrong {
+            border-color: #ef4444;
+            background: #fee2e2;
+        }
+        
+        .controls {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+        
+        .btn-primary:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        
+        .explanation {
+            background: #f0f9ff;
+            border-left: 4px solid #0ea5e9;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+            display: none;
+        }
+        
+        .score-display {
+            text-align: center;
+            font-size: 24px;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>NCLEX Practice Quiz</h1>
+            <p>Test Your Nursing Knowledge</p>
+        </div>
+        
+        <div class="question-area">
+            <div id="question-counter">Question 1 of 5</div>
+            <div id="question-text" class="question-text">Loading question...</div>
+            
+            <div id="options-container">
+                <button class="option" id="option-0" onclick="selectAnswer(0)">Option A</button>
+                <button class="option" id="option-1" onclick="selectAnswer(1)">Option B</button>
+                <button class="option" id="option-2" onclick="selectAnswer(2)">Option C</button>
+                <button class="option" id="option-3" onclick="selectAnswer(3)">Option D</button>
+            </div>
+            
+            <div id="explanation" class="explanation"></div>
+        </div>
+        
+        <div class="controls">
+            <button id="prev-btn" class="btn btn-primary" onclick="previousQuestion()" style="display:none;">Previous</button>
+            <button id="next-btn" class="btn btn-primary" onclick="nextQuestion()" disabled>Next Question</button>
+            <button id="finish-btn" class="btn btn-primary" onclick="finishQuiz()" style="display:none;">Finish Quiz</button>
+        </div>
+        
+        <div id="score-area" class="score-display"></div>
+    </div>
+
+    <script type="text/javascript">
+        // Quiz data
+        const quizData = [
+            {
+                question: "A client with heart failure is receiving digoxin and furosemide. Which laboratory value should the nurse monitor most closely?",
+                options: ["Sodium level", "Potassium level", "Calcium level", "Magnesium level"],
+                correct: 1,
+                explanation: "Furosemide can cause potassium depletion. Low potassium increases the risk of digoxin toxicity, making potassium monitoring essential."
+            },
+            {
+                question: "Which intervention has the highest priority when caring for a client experiencing an anaphylactic reaction?",
+                options: ["Administer antihistamines", "Establish airway patency", "Start IV fluids", "Monitor vital signs"],
+                correct: 1,
+                explanation: "Airway compromise from laryngeal edema is life-threatening in anaphylaxis. Establishing and maintaining airway patency is the top priority."
+            },
+            {
+                question: "A nurse is caring for a client with diabetic ketoacidosis (DKA). Which finding indicates the treatment is effective?",
+                options: ["Blood glucose of 250 mg/dL", "pH of 7.25", "Potassium level of 3.0 mEq/L", "Clear mental status"],
+                correct: 1,
+                explanation: "A pH of 7.25, while still acidic, shows improvement from the severe acidosis typical in DKA (pH < 7.3). This indicates effective treatment."
+            },
+            {
+                question: "Which nursing action is most important when administering blood products?",
+                options: ["Check vital signs every 15 minutes", "Verify client identity with two nurses", "Use a large bore IV catheter", "Monitor for allergic reactions"],
+                correct: 1,
+                explanation: "Two-nurse verification of client identity prevents potentially fatal transfusion reactions from blood type mismatches."
+            },
+            {
+                question: "A client with chronic kidney disease asks about dietary restrictions. Which response by the nurse is most appropriate?",
+                options: ["Increase protein intake", "Limit phosphorus and potassium", "Drink plenty of fluids", "Avoid all dairy products"],
+                correct: 1,
+                explanation: "CKD patients need to limit phosphorus and potassium as the kidneys cannot effectively remove these electrolytes, leading to dangerous accumulations."
+            }
+        ];
+
+        // Quiz state
+        let currentQuestion = 0;
+        let selectedAnswer = -1;
+        let score = 0;
+        let userAnswers = [];
+
+        // Initialize when Office is ready
+        Office.onReady(function (info) {
+            initializeQuiz();
+        });
+
+        function initializeQuiz() {
+            try {
+                displayQuestion();
+            } catch (error) {
+                console.error("Error initializing quiz:", error);
+            }
+        }
+
+        function displayQuestion() {
+            try {
+                const questionTextEl = document.getElementById('question-text');
+                const questionCounterEl = document.getElementById('question-counter');
+                
+                if (questionTextEl && questionCounterEl) {
+                    const currentQ = quizData[currentQuestion];
+                    
+                    questionTextEl.textContent = currentQ.question;
+                    questionCounterEl.textContent = `Question ${currentQuestion + 1} of ${quizData.length}`;
+                    
+                    // Update options
+                    for (let i = 0; i < 4; i++) {
+                        const optionEl = document.getElementById(`option-${i}`);
+                        if (optionEl && currentQ.options[i]) {
+                            optionEl.textContent = `${String.fromCharCode(65 + i)}) ${currentQ.options[i]}`;
+                            optionEl.className = 'option'; // Reset classes
+                        }
+                    }
+                    
+                    // Hide explanation and reset buttons
+                    const explanationEl = document.getElementById('explanation');
+                    if (explanationEl) {
+                        explanationEl.style.display = 'none';
+                    }
+                    
+                    selectedAnswer = -1;
+                    updateButtons();
+                }
+            } catch (error) {
+                console.error("Error displaying question:", error);
+            }
+        }
+
+        function selectAnswer(index) {
+            try {
+                selectedAnswer = index;
+                
+                // Reset all options
+                for (let i = 0; i < 4; i++) {
+                    const optionEl = document.getElementById(`option-${i}`);
+                    if (optionEl) {
+                        optionEl.className = 'option';
+                    }
+                }
+                
+                // Highlight selected option
+                const selectedEl = document.getElementById(`option-${index}`);
+                if (selectedEl) {
+                    selectedEl.className = 'option selected';
+                }
+                
+                updateButtons();
+                showExplanation();
+            } catch (error) {
+                console.error("Error selecting answer:", error);
+            }
+        }
+
+        function showExplanation() {
+            try {
+                if (selectedAnswer === -1) return;
+                
+                const currentQ = quizData[currentQuestion];
+                const explanationEl = document.getElementById('explanation');
+                
+                if (explanationEl) {
+                    const isCorrect = selectedAnswer === currentQ.correct;
+                    
+                    // Update option colors
+                    for (let i = 0; i < 4; i++) {
+                        const optionEl = document.getElementById(`option-${i}`);
+                        if (optionEl) {
+                            if (i === currentQ.correct) {
+                                optionEl.className = 'option correct';
+                            } else if (i === selectedAnswer && !isCorrect) {
+                                optionEl.className = 'option wrong';
+                            }
+                        }
+                    }
+                    
+                    explanationEl.innerHTML = `
+                        <strong>${isCorrect ? '✅ Correct!' : '❌ Incorrect'}</strong><br>
+                        ${currentQ.explanation}
+                    `;
+                    explanationEl.style.display = 'block';
+                    
+                    if (isCorrect) score++;
+                    userAnswers[currentQuestion] = selectedAnswer;
+                }
+            } catch (error) {
+                console.error("Error showing explanation:", error);
+            }
+        }
+
+        function nextQuestion() {
+            try {
+                if (selectedAnswer === -1) return;
+                
+                currentQuestion++;
+                if (currentQuestion < quizData.length) {
+                    displayQuestion();
+                } else {
+                    showResults();
+                }
+            } catch (error) {
+                console.error("Error going to next question:", error);
+            }
+        }
+
+        function previousQuestion() {
+            try {
+                if (currentQuestion > 0) {
+                    currentQuestion--;
+                    displayQuestion();
+                }
+            } catch (error) {
+                console.error("Error going to previous question:", error);
+            }
+        }
+
+        function updateButtons() {
+            try {
+                const nextBtn = document.getElementById('next-btn');
+                const prevBtn = document.getElementById('prev-btn');
+                const finishBtn = document.getElementById('finish-btn');
+                
+                if (nextBtn) {
+                    nextBtn.disabled = selectedAnswer === -1;
+                    
+                    if (currentQuestion === quizData.length - 1) {
+                        nextBtn.style.display = 'none';
+                        if (finishBtn) finishBtn.style.display = 'inline-block';
+                    } else {
+                        nextBtn.style.display = 'inline-block';
+                        if (finishBtn) finishBtn.style.display = 'none';
+                    }
+                }
+                
+                if (prevBtn) {
+                    prevBtn.style.display = currentQuestion > 0 ? 'inline-block' : 'none';
+                }
+            } catch (error) {
+                console.error("Error updating buttons:", error);
+            }
+        }
+
+        function finishQuiz() {
+            try {
+                if (selectedAnswer !== -1) {
+                    showResults();
+                }
+            } catch (error) {
+                console.error("Error finishing quiz:", error);
+            }
+        }
+
+        function showResults() {
+            try {
+                const percentage = Math.round((score / quizData.length) * 100);
+                const passed = percentage >= 70;
+                
+                const scoreAreaEl = document.getElementById('score-area');
+                if (scoreAreaEl) {
+                    scoreAreaEl.innerHTML = `
+                        <h2>Quiz Complete!</h2>
+                        <div style="font-size: 36px; color: ${passed ? '#10b981' : '#ef4444'}; margin: 20px 0;">
+                            ${percentage}%
+                        </div>
+                        <div>You got ${score} out of ${quizData.length} questions correct</div>
+                        <div style="margin-top: 20px;">
+                            <strong>${passed ? '🎉 PASSED!' : '📚 Keep Studying!'}</strong>
+                        </div>
+                    `;
+                    scoreAreaEl.style.display = 'block';
+                }
+                
+                // Hide question area
+                const questionAreaEl = document.querySelector('.question-area');
+                const controlsEl = document.querySelector('.controls');
+                if (questionAreaEl) questionAreaEl.style.display = 'none';
+                if (controlsEl) controlsEl.style.display = 'none';
+                
+            } catch (error) {
+                console.error("Error showing results:", error);
+            }
+        }
+
+        // Fallback initialization if Office.onReady doesn't fire
+        setTimeout(function() {
+            if (typeof Office === 'undefined' || !Office.context) {
+                initializeQuiz();
+            }
+        }, 1000);
+    </script>
+</body>
